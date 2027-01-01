@@ -1,5 +1,6 @@
 package studio.pose.camera;
 
+import static studio.pose.camera.MouseAxes.Axis.*;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
@@ -10,22 +11,26 @@ public final class CameraController {
     public double x,y,z; public float pitch,yaw,roll; public double fov=70,speed=5;
     private long previous;
     public void begin(Camera camera) {
+        MouseAxes.INSTANCE.load(Minecraft.getInstance().gameDirectory.toPath());
         var p=camera.getPosition(); x=p.x; y=p.y; z=p.z;
         pitch=camera.getXRot(); yaw=camera.getYRot(); roll=0;
         fov=Minecraft.getInstance().options.fov().get(); previous=System.nanoTime();
     }
     public void end() { previous=0; }
     public void look(double dx,double dy) {
+        dx=MouseAxes.INSTANCE.apply(ROTATE_X,dx); dy=MouseAxes.INSTANCE.apply(ROTATE_Y,dy);
         double sensitivity=Minecraft.getInstance().options.sensitivity().get();
         double v=Math.pow(sensitivity*.6+.2,3)*8*.15;
         yaw+=(float)(dx*v); pitch=Math.max(-90,Math.min(90,pitch+(float)(dy*v)));
     }
     public void lookAdjusted(double dx,double dy) {
+        dx=MouseAxes.INSTANCE.apply(FLY_X,dx); dy=MouseAxes.INSTANCE.apply(FLY_Y,dy);
         yaw+=(float)(dx*.15);pitch=Math.max(-90,Math.min(90,pitch+(float)(dy*.15)));
     }
     public void zoom(double steps) { fov=Math.max(10,Math.min(150,fov-steps*2)); }
 
     public void pan(double dx,double dy) {
+        dx=MouseAxes.INSTANCE.apply(PAN_X,dx); dy=MouseAxes.INSTANCE.apply(PAN_Y,dy);
         double a=Math.toRadians(yaw),p=Math.toRadians(pitch),r=Math.toRadians(roll);
         Vector3d right=new Vector3d(Math.cos(a),0,Math.sin(a));
         Vector3d up=new Vector3d(-Math.sin(a)*Math.sin(p),Math.cos(p),Math.cos(a)*Math.sin(p));

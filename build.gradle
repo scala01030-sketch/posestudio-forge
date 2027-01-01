@@ -2,7 +2,7 @@ plugins {
     id 'java'
     id 'net.minecraftforge.gradle' version '6.0.54'
 }
-version = '0.1.12'
+version = '0.1.13'
 group = 'studio.pose'
 base { archivesName = 'posestudio' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -33,12 +33,33 @@ minecraft {
                 mods { posefixtures { source sourceSets.verification } }
             }
         }
+        gameTestServer {
+            workingDirectory project.file('build/equipment-run')
+            property 'forge.enabledGameTestNamespaces', 'posefixtures'
+            property 'posestudio.equipmentTest', 'true'
+            property 'posestudio.curiosTest', project.hasProperty('curiosTest').toString()
+            if (project.hasProperty('curiosTest')) {
+                property 'mixin.env.remapRefMap', 'true'
+                property 'mixin.env.refMapRemappingFile', project.file('build/createSrgToMcp/output.srg').absolutePath
+            }
+            mods { posefixtures { source sourceSets.verification } }
+        }
         server { args '--nogui' }
     }
 }
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://maven.theillusivec4.top/'
+        content { includeGroup 'top.theillusivec4.curios' }
+    }
+}
 configurations.verificationAnnotationProcessor.extendsFrom(configurations.annotationProcessor)
 dependencies {
+    compileOnly 'top.theillusivec4.curios:curios-forge:5.14.1+1.20.1:api'
+    if (project.hasProperty('curiosTest')) {
+        runtimeOnly fg.deobf('top.theillusivec4.curios:curios-forge:5.14.1+1.20.1')
+    }
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'
     annotationProcessor 'org.spongepowered:mixin:0.8.5'
     annotationProcessor 'com.google.code.gson:gson:2.10'
@@ -62,6 +83,7 @@ tasks.named('compileJava', JavaCompile) {
         "-AoutTsrgFile=${layout.buildDirectory.get()}/generated/posestudio-mixin.tsrg".toString(), '-AmappingTypes=tsrg']
 }
 tasks.named('jar', Jar) {
+    from('LICENSE')
     from(layout.buildDirectory.file('generated/posestudio.refmap.json'))
     manifest.attributes('MixinConfigs': 'posestudio.mixins.json')
     finalizedBy 'reobfJar'

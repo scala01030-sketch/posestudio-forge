@@ -44,6 +44,9 @@ public final class StudioScreen extends Screen {
         button("posestudio.ui.undo",205,3,50,()->{s.undo.undo();refresh();});
         button(s.guides?"posestudio.ui.guides_on":"posestudio.ui.guides_off",257,3,72,()->{s.guides=!s.guides;refresh();});
         button("posestudio.ui.remove",331,3,60,s::removePlaced);
+        button("posestudio.ui.equip",393,3,58,()->minecraft.setScreen(new EntityCatalogScreen(s.actor()))).active=
+            s.active && s.actor()!=null && s.actor().frozen && s.entity(s.selected) instanceof net.minecraft.world.entity.LivingEntity;
+        button("posestudio.mouse.button",453,3,65,()->minecraft.setScreen(new MouseScreen(this)));
         button("posestudio.ui.capture",width-116,3,62,s::capture);
         button("posestudio.ui.exit",width-52,3,48,()->s.exit(true));
         String[] views={"front","back","left","right"};int viewWidth=(width-left-right-12)/4;

@@ -41,6 +41,9 @@ public final class ClientEvents {
     @SubscribeEvent public static void stage(RenderLevelStageEvent e) { VisibleActors.stage(e);StudioOverlay.stage(e); }
     @Mod.EventBusSubscriber(modid=PoseStudio.ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
     public static final class Registration {
+        @SubscribeEvent public static void layers(EntityRenderersEvent.AddLayers event) {
+            if (AccessorySupport.available()) AccessorySupport.install(event);
+        }
         @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e) { e.register(TOGGLE); e.register(EDITOR); e.register(CAPTURE); }
     }
 }

@@ -110,7 +110,7 @@ public final class StudioState {
         ActorState a=actors.get(r.actor());
         if(a==null) return;
         if(r.action()==StudioNetwork.FREEZE) { a.frozen=true;a.renderRequestedNanos=System.nanoTime();a.lastMainRenderNanos=0;a.transform=r.transform();pin(a);message=Component.translatable("posestudio.status.frozen"); }
-        if(r.action()==StudioNetwork.RELEASE) { undo.clear();a.frozen=false; a.bones.clear();a.boneScales.clear(); a.nodes.clear(); message=Component.translatable("posestudio.status.restored"); }
+        if(r.action()==StudioNetwork.RELEASE) { undo.clear();a.equipment.clear();a.frozen=false; a.bones.clear();a.boneScales.clear(); a.nodes.clear(); message=Component.translatable("posestudio.status.restored"); }
         if(r.action()==StudioNetwork.MOVE) { a.transform=r.transform(); pin(a); }
         if(Minecraft.getInstance().screen instanceof StudioScreen screen) screen.refresh();
     }
@@ -207,6 +207,7 @@ public final class StudioState {
         }
         if(mc.screen instanceof StudioScreen) mc.setScreen(null);
         for(UUID id:placed) retiring.put(id,System.nanoTime()+10_000_000_000L);
+        for (ActorState actor : actors.values()) actor.equipment.clear();
         active=false; capture=false;mode=editMode=Mode.ACTOR; actors.clear();placed.clear();pendingPlacements.clear(); selected=null;selection.clear(); studioLevel=null; camera.end();
         undo.clear();studio.pose.overlay.StudioOverlay.release();
         studio.pose.model.RenderContext.clear();

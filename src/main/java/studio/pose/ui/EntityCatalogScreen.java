@@ -5,6 +5,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import studio.pose.client.ActorState;
 import studio.pose.client.SceneCatalog;
 import studio.pose.client.StudioState;
 import studio.pose.data.ActorTransform;
@@ -19,12 +22,77 @@ public final class EntityCatalogScreen extends Screen {
     private EditBox search;
     private final List<EditBox> coordinates=new ArrayList<>();
     private int scroll,listWidth;
-    public EntityCatalogScreen() { super(Component.translatable("posestudio.catalog.title")); }
+    private final ActorState target;
+    public EntityCatalogScreen() { this(null); }
+    public EntityCatalogScreen(ActorState target) {
+        super(Component.translatable(target == null ? "posestudio.catalog.title" : "posestudio.equip.title"));
+        this.target = target;
+    }
+    private static final EquipmentSlot[] SLOTS = {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND,
+        EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    private void equipmentControls() {
+        int x = listWidth+16;
+        for (int i=0; i<SLOTS.length; i++) {
+            EquipmentSlot slot = SLOTS[i];
+            addRenderableWidget(Button.builder(Component.translatable("posestudio.equip."+slot.getName()),
+                b -> equip(slot)).bounds(x+i%2*104, 66+i/2*24, 102, 20).build());
+        }
+        if (studio.pose.client.AccessorySupport.available() && StudioState.INSTANCE.entity(target.id) instanceof net.minecraft.client.player.AbstractClientPlayer)
+            addRenderableWidget(Button.builder(Component.translatable("posestudio.equip.curios"),
+                b -> equip(null)).bounds(x,138,206,20).build());
+        addRenderableWidget(Button.builder(Component.translatable("posestudio.equip.clear"),
+            b -> clearPreview()).bounds(x,162,206,20).build());
+    }
+    private LivingEntity current() {
+        var s = StudioState.INSTANCE;
+        return s.active && s.actor()==target && target.frozen && s.entity(target.id) instanceof LivingEntity e && !e.isRemoved() ? e : null;
+    }
+    private void clearPreview() {
+        var s = StudioState.INSTANCE;
+        if (current()==null) { onClose(); return; }
+        s.undo.remember(target.equipment.snapshot());
+        target.equipment.clear();
+        s.message=Component.translatable("posestudio.equip.cleared");
+        onClose();
+    }
+    private void equip(EquipmentSlot slot) {
+        var s = StudioState.INSTANCE;
+        LivingEntity entity = current();
+        if (entity==null) { onClose(); return; }
+        if (selected==null) { s.message=Component.translatable("posestudio.catalog.select"); return; }
+        var stack = selected.source().stack();
+        var undo = target.equipment.snapshot();
+        try {
+            if (slot==null) {
+                if (!studio.pose.client.AccessorySupport.tryPreview(entity,target.equipment,stack)) {
+                    s.message=Component.translatable("posestudio.equip.no_curio");
+                    return;
+                }
+            } else if (!target.equipment.equip(entity,slot,stack)) {
+                s.message=Component.translatable("posestudio.equip.wrong");
+                return;
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            undo.run();
+            com.mojang.logging.LogUtils.getLogger().warn("Equipment preview failed for {}",selected.detail(),failure);
+            s.message=Component.translatable("posestudio.equip.failed");
+            return;
+        }
+        s.undo.remember(undo);
+        s.message=Component.translatable("posestudio.equip.applied",selected.label());
+        onClose();
+    }
+    @Override public void tick() {
+        if (target!=null && current()==null) onClose();
+    }
     @Override public boolean isPauseScreen() { return false; }
     @Override protected void init() {
         listWidth=Math.min(300,width/2-8);coordinates.clear();
         search=addRenderableWidget(new EditBox(font,8,31,listWidth-16,20,Component.translatable("posestudio.catalog.search")));
-        search.setHint(Component.translatable("posestudio.catalog.search"));search.setMaxLength(100);search.setResponder(value->{scroll=0;filter(value);});category(Category.ENTITY);
+        search.setHint(Component.translatable("posestudio.catalog.search"));search.setMaxLength(100);search.setResponder(value->{scroll=0;filter(value);});
+        addRenderableWidget(Button.builder(Component.translatable("posestudio.catalog.back"),b->onClose()).bounds(width-90,6,82,20).build());
+        if (target!=null) { category(Category.ITEM); equipmentControls(); return; }
+        category(Category.ENTITY);
         int tabWidth=Math.min(120,(width-listWidth-24)/2);
         String[] tabs={"entities","items"};
         for(int i=0;i<2;i++) {final Category target=Category.values()[i];
@@ -37,7 +105,6 @@ public final class EntityCatalogScreen extends Screen {
             box.setMaxLength(24);box.setValue(String.format(Locale.ROOT,"%.3f",v[i]));coordinates.add(box);
         }
         addRenderableWidget(Button.builder(Component.translatable("posestudio.catalog.place"),b->place()).bounds(listWidth+16,221,180,20).build());
-        addRenderableWidget(Button.builder(Component.translatable("posestudio.catalog.back"),b->onClose()).bounds(width-90,6,82,20).build());
     }
     private void filter(String value) {
         entries=allEntries.stream().filter(e->e.matches(value)).toList();selected=null;
@@ -73,6 +140,19 @@ public final class EntityCatalogScreen extends Screen {
             g.drawString(font,font.plainSubstrByWidth(entry.label().getString(),listWidth-16),8,y,0xffeeeeee,false);
             g.drawString(font,font.plainSubstrByWidth(entry.detail(),listWidth-16),8,y+12,0xffbdd5ef,false);
         }
+        if (target!=null) {
+            int x=listWidth+16, space=width-x-8;
+            var entity=current();
+            if (entity!=null) g.drawString(font,font.plainSubstrByWidth(entity.getName().getString(),space),x,36,0xffeeeeee,false);
+            if (selected!=null) {
+                g.renderItem(selected.source().stack(),x,192);
+                g.drawString(font,font.plainSubstrByWidth(selected.label().getString(),space-23),x+22,196,0xffffd878,false);
+            }
+            g.drawWordWrap(font,Component.translatable("posestudio.equip.help"),x,220,space,0xffbdd5ef);
+            g.drawString(font,font.plainSubstrByWidth(StudioState.INSTANCE.message.getString(),width-16),8,height-16,0xffffdd99,false);
+            super.render(g,mx,my,partial);
+            return;
+        }
         String[] keys={"position_x","position_y","position_z","yaw","pitch"};
         for(int i=0;i<keys.length;i++) g.drawString(font,Component.translatable("posestudio.property."+keys[i]),listWidth+16,91+i*25,0xffeeeeee,false);
         if(selected!=null) g.drawString(font,font.plainSubstrByWidth(selected.label().getString(),width-listWidth-24),listWidth+16,250,0xffffd878,false);
@@ -92,5 +172,5 @@ public final class EntityCatalogScreen extends Screen {
         if(x<listWidth) {scroll=Math.max(0,Math.min(Math.max(0,entries.size()-Math.max(1,(height-95)/28)),scroll-(int)Math.signum(delta)));return true;}
         return super.mouseScrolled(x,y,delta);
     }
-    @Override public void onClose() {minecraft.setScreen(new StudioScreen());}
+    @Override public void onClose() {minecraft.setScreen(StudioState.INSTANCE.active ? new StudioScreen() : null);}
 }

@@ -19,6 +19,7 @@
     "EmfMeshMixin",
     "PlayerHandMixin",
     "DispatcherMixin",
+    "EquipmentPreviewMixin",
     "CameraMixin",
     "LocalPlayerMixin",
     "MouseMixin",

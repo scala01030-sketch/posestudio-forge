@@ -10,6 +10,7 @@ public final class ActorState {
     public java.util.Set<String> editableBones=java.util.Set.of();
     public final Map<String,Node> nodes=new LinkedHashMap<>();
     public ActorTransform transform;
+    public final EquipmentPreview equipment = new EquipmentPreview();
     public boolean frozen;
     public long renderRequestedNanos,lastMainRenderNanos;
     public int bentVertices;

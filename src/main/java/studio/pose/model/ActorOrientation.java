@@ -26,7 +26,7 @@ public final class ActorOrientation {
             entity.setYRot(0);entity.yRotO=0;entity.setXRot(0);entity.xRotO=0;
             if(living!=null) {living.yBodyRot=living.yBodyRotO=living.yHeadRot=living.yHeadRotO=0;}
             var t=actor.transform;stack.mulPose(Axis.YP.rotationDegrees(-t.yaw()));stack.mulPose(Axis.XP.rotationDegrees(t.pitch()));stack.mulPose(Axis.ZP.rotationDegrees(t.roll()));
-            original.run();
+            studio.pose.client.EquipmentPreview.during(entity, actor, () -> { original.run(); return null; });
             if(!ShaderPass.shadow()) actor.lastMainRenderNanos=System.nanoTime();
         } finally {
             entity.setYRot(yaw);entity.yRotO=yawOld;entity.setXRot(pitch);entity.xRotO=pitchOld;

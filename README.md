@@ -4,10 +4,22 @@
 
 **本版本只做静态 Pose。没有时间轴、关键帧、播放、IK、布料或自制渲染引擎。**
 
+## [v0.1.13 Beta](https://github.com/scala01030-sketch/posestudio-forge/releases/tag/v0.1.13) · posestudio-0.1.13.jar
+
+Forge 1.20.1 · Java 17 · Forge 47.4.10 or later in the 47.x series. Optional Curios API 5.14.1+1.20.1 or compatible newer 5.x allows player previews with a registered renderer and a visible, compatible empty slot.
+
+可选安装 Curios API 5.14.1+1.20.1 或兼容的后续 5.x 版本。选择玩家后可预览有渲染器的饰品，需要可见且适配的空槽。
+
+Install matching versions on the client and server for posing. As the singleplayer owner or a level 2+ operator, press **F6**, select a frozen actor, then try **Equip → diamond_sword → Main hand**. Search vanilla and modded items for either hand or matching armor slots. Previews are local to this session, grant no items or effects and may be hidden by custom models. Use **Invert** to flip X or Y independently for free look, left-drag rotation and right-drag panning. All six switches default to off and save locally. **F7** switches to free camera, **F8** hides the editor, **F2** takes a screenshot and **F6** exits.
+
+联机摆姿势请两端安装相同版本。单人世界所有者或 2 级以上管理员按 **F6** 进入，选中已冻结角色，试试「装备 → 搜索 diamond_sword → 钻石剑 → 主手」。可搜索原版、模组物品，预览主副手和适配的盔甲。预览仅本次会话自己可见，不发放物品或效果，部分自定义模型可能不显示。「反转轴」可分别设置自由视角、左键旋转和右键平移的 X、Y 方向，六项默认关闭，自动保存到本机。**F7** 切换自由摄影，**F8** 隐藏编辑器，**F2** 截图，**F6** 退出。
+
+SHA-256  `99e7026a5bb564634fa6141dc7f4d7d9a98fcf2d84eef660fd9953039cdce44e`
+
 ## 安装
 
 1. 使用 Java 17、Minecraft Java Edition **1.20.1** 和 Forge **47.4.10 或同一 47.x 系列的兼容版本**。
-2. 将 `release/posestudio-0.1.12.jar` 放入目标游戏实例的 `mods` 目录。
+2. 将 `posestudio-0.1.13.jar` 放入目标游戏实例的 `mods` 目录。
 3. 单人世界直接使用；多人世界需要客户端和服务器都安装此模组，操作者需要 OP 等级 2。
 4. **不要安装**带 `verification-fixtures` 后缀的测试夹具 JAR。
 
@@ -21,7 +33,7 @@ v0.1.1 跟随 Minecraft 的语言设置。打开 **选项 → 语言 → 简体�
 
 已有 Pose JSON 仍使用原来的稳定骨骼键名，加载方式不变。第三方模组自定义、未知骨骼名称会保留原名，实体名称使用 Minecraft 或对应模组自己的语言资源。姿势文件名仍使用英文字母、数字、下划线和短横线。
 
-更新时移走旧的 `posestudio-*.jar`，只安装新的 `posestudio-0.1.12.jar`，避免同一模组重复加载。保留游戏实例的 `posestudio/poses` 目录即可继续读取已有姿势。
+更新时移走旧的 `posestudio-*.jar`，只安装新的 `posestudio-0.1.13.jar`，避免同一模组重复加载。保留游戏实例的 `posestudio/poses` 目录即可继续读取已有姿势。
 
 ## v0.1.12：修正发行包内版本元数据
 
